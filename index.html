@@ -10,13 +10,14 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <header>
-      <a class="brand" href="index.html">Osu Print <span>Corner</span></a>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true">O</span>Osu Print Corner</a>
       <nav aria-label="Main navigation">
+        <a href="#overview" aria-current="page">Overview</a>
         <a href="#prices">Prices</a>
         <a href="#job">Your job</a>
         <a href="#lookup">Find an order</a>
-        <a href="#assistant">Ask the assistant</a>
+        <a href="#assistant">Assistant</a>
       </nav>
     </header>
     <main>
@@ -27,55 +28,90 @@
         <noscript><p>Please turn on JavaScript to price a job and order.</p></noscript>
       </section>
 
-      <section id="prices" aria-labelledby="prices-heading">
-        <h2 id="prices-heading">Price list</h2>
-        <table>
-          <thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Per</th><th scope="col">Quantity</th></tr></thead>
-          <tbody id="catalog-body"></tbody>
-        </table>
-        <ul>
-          <li>Orders of 100 or more document pages get 10% off the document print lines.</li>
-          <li>Delivery within Accra is GHS 15.00, and free on orders of GHS 300.00 or more after any discount.</li>
-          <li>Pay at pickup or on delivery.</li>
-        </ul>
-        <p id="hours">Open Monday to Saturday, 8:00 to 18:00 (demo hours).</p>
-        <p id="contact">Osu Print Corner, Oxford Street, Osu, Accra (a made-up address for this demo). Phone 030 000 0000.</p>
+      <section id="overview" class="dash" aria-labelledby="overview-heading">
+        <h2 id="overview-heading">Shop overview <span class="tag">Sample week plus your orders</span></h2>
+        <div class="grid">
+          <article class="card span-2 chart-card" aria-labelledby="revenue-heading">
+            <h3 id="revenue-heading">Revenue by day</h3>
+            <p class="sub" id="revenue-sub"></p>
+            <div id="revenue-chart" class="bars" role="img" aria-label="Revenue by day for the last seven days"></div>
+          </article>
+          <article class="card big" aria-labelledby="kpi-revenue-heading">
+            <h3 id="kpi-revenue-heading">Revenue, 7 days</h3>
+            <p class="figure" id="kpi-revenue">GHS 0.00</p>
+            <p class="sub" id="kpi-today"></p>
+            <ul class="meters" id="product-bars"></ul>
+          </article>
+          <article class="card kpi"><h3>Orders</h3><p class="figure" id="kpi-orders">0</p><p class="sub" id="kpi-orders-sub"></p></article>
+          <article class="card kpi"><h3>Document pages</h3><p class="figure" id="kpi-pages">0</p><p class="sub">Black and white plus colour</p></article>
+          <article class="card kpi"><h3>Average order</h3><p class="figure" id="kpi-average">GHS 0.00</p><p class="sub" id="kpi-delivery"></p></article>
+          
+          <article class="card span-2" aria-labelledby="recent-heading">
+            <h3 id="recent-heading">Recent orders</h3>
+            <table>
+              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">How</th><th scope="col">Total</th><th scope="col">Source</th></tr></thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+          </article>
+          <article class="card insight" aria-labelledby="insight-heading">
+            <h3 id="insight-heading">Insight</h3>
+            <p class="figure" id="insight-figure"></p>
+            <p id="insight-text"></p>
+          </article>
+        </div>
       </section>
 
-      <section id="job" aria-labelledby="job-heading">
-        <h2 id="job-heading">Your job</h2>
-        <form id="draft-form">
-          <label for="product-select">Item</label>
-          <select id="product-select"></select>
-          <label for="quantity">Quantity</label>
-          <input id="quantity" type="number" min="1" step="1" value="1" required>
-          <button id="add-button" type="submit">Add to job</button>
-        </form>
-        <p id="draft-error" class="error" role="alert"></p>
-        <p id="draft-empty">Your job is empty. Add an item, or ask the assistant.</p>
-        <table>
-          <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Cost</th><th scope="col">Change</th></tr></thead>
-          <tbody id="draft-body"></tbody>
-        </table>
-        <label for="fulfilment-select">How you get it</label>
-        <select id="fulfilment-select"></select>
-        <p id="draft-summary" role="status"></p>
+      <div class="two">
+        <section id="prices" class="card" aria-labelledby="prices-heading">
+          <h2 id="prices-heading">Price list</h2>
+          <table>
+            <thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Per</th><th scope="col">Quantity</th></tr></thead>
+            <tbody id="catalog-body"></tbody>
+          </table>
+          <ul>
+            <li>Orders of 100 or more document pages get 10% off the document print lines.</li>
+            <li>Delivery within Accra is GHS 15.00, and free on orders of GHS 300.00 or more after any discount.</li>
+            <li>Pay at pickup or on delivery.</li>
+          </ul>
+          <p id="hours">Open Monday to Saturday, 8:00 to 18:00 (demo hours).</p>
+          <p id="contact">Osu Print Corner, Oxford Street, Osu, Accra (a made-up address for this demo). Phone 030 000 0000.</p>
+        </section>
 
-        <h3>Place the order</h3>
-        <form id="order-form">
-          <label for="customer-name">Name</label>
-          <input id="customer-name" type="text" autocomplete="name" maxlength="80">
-          <label for="customer-phone">Phone</label>
-          <input id="customer-phone" type="tel" autocomplete="tel" maxlength="20">
-          <label for="customer-address">Delivery address (for delivery only)</label>
-          <input id="customer-address" type="text" autocomplete="street-address" maxlength="160">
-          <button id="order-button" type="submit">Place order</button>
-        </form>
-        <p id="order-error" class="error" role="alert"></p>
-        <p id="order-result" role="status"></p>
-      </section>
+        <section id="job" class="card" aria-labelledby="job-heading">
+          <h2 id="job-heading">Your job</h2>
+          <form id="draft-form">
+            <label for="product-select">Item</label>
+            <select id="product-select"></select>
+            <label for="quantity">Quantity</label>
+            <input id="quantity" type="number" min="1" step="1" value="1" required>
+            <button id="add-button" type="submit">Add to job</button>
+          </form>
+          <p id="draft-error" class="error" role="alert"></p>
+          <p id="draft-empty">Your job is empty. Add an item, or ask the assistant.</p>
+          <table>
+            <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Cost</th><th scope="col">Change</th></tr></thead>
+            <tbody id="draft-body"></tbody>
+          </table>
+          <label for="fulfilment-select">How you get it</label>
+          <select id="fulfilment-select"></select>
+          <p id="draft-summary" class="summary" role="status"></p>
 
-      <section id="lookup" aria-labelledby="lookup-heading">
+          <h3>Place the order</h3>
+          <form id="order-form">
+            <label for="customer-name">Name</label>
+            <input id="customer-name" type="text" autocomplete="name" maxlength="80">
+            <label for="customer-phone">Phone</label>
+            <input id="customer-phone" type="tel" autocomplete="tel" maxlength="20">
+            <label for="customer-address">Delivery address (for delivery only)</label>
+            <input id="customer-address" type="text" autocomplete="street-address" maxlength="160">
+            <button id="order-button" type="submit">Place order</button>
+          </form>
+          <p id="order-error" class="error" role="alert"></p>
+          <p id="order-result" role="status"></p>
+        </section>
+      </div>
+
+      <section id="lookup" class="card" aria-labelledby="lookup-heading">
         <h2 id="lookup-heading">Find an order</h2>
         <form id="lookup-form">
           <label for="lookup-code">Order code</label>
@@ -88,7 +124,7 @@
         <p id="lookup-result" role="status"></p>
       </section>
 
-      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask Osu Print Corner</h2>
         <p>The assistant can price a job, explain the discounts and delivery, set up your job on this page and place the order once you confirm.</p>
         <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>

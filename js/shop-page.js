@@ -1,3 +1,4 @@
+import { Analytics } from "./analytics.js";
 import { Pricing } from "./pricing.js";
 import { ShopData } from "./shop-data.js";
 
@@ -30,6 +31,7 @@ export class ShopPage {
     this.fillSelects();
     this.bind();
     this.renderDraft();
+    this.renderAnalytics();
   }
 
   /**
@@ -214,6 +216,7 @@ export class ShopPage {
     this.version += 1;
     this.renderDraft();
     this.renderOrder(order);
+    this.renderAnalytics();
     return {ok: true, code: code, total: order.total, lines: order.quote.lines, fulfilment: order.quote.deliveryNote, customer: order.customer.name};
   }
 
@@ -296,6 +299,60 @@ export class ShopPage {
       return this.row([line.name, String(line.quantity), line.lineTotal, button]);
     }));
     summary.textContent = `Items ${quote.subtotal}. ${quote.discountNote} Discount ${quote.discount}. ${quote.deliveryNote}: ${quote.delivery}. Total ${quote.total}.`;
+  }
+
+  /** Draw the overview: figures, the daily revenue bars, what sells and the recent orders. */
+  renderAnalytics() {
+    const data = Analytics.summarise([...this.orders.values()]);
+    const set = (id, text) => { this.el(id).textContent = text; };
+    const money = ShopData.money;
+    const today = data.days[data.days.length - 1];
+    set("kpi-revenue", money(data.revenuePesewas));
+    set("kpi-today", `Today ${money(today.revenuePesewas)} from ${today.orders} ${today.orders === 1 ? "order" : "orders"}`);
+    set("kpi-orders", String(data.orders));
+    set("kpi-orders-sub", data.tabOrders ? `${data.tabOrders} placed in this tab` : "Place one to see it here");
+    set("kpi-pages", data.pages.toLocaleString("en-GH"));
+    set("kpi-average", money(data.averagePesewas));
+    set("kpi-delivery", `${data.deliveryShare}% of orders delivered`);
+    const top = data.byProduct[0];
+    set("insight-figure", `${top.share}%`);
+    set("insight-text", `of revenue comes from ${top.name.split(",")[0].toLowerCase()}s. ${data.freeDeliveryOrders} of the ${data.orders} orders earned free delivery by reaching GHS 300.`);
+    const peak = Math.max(...data.days.map((day) => day.revenuePesewas), 1);
+    set("revenue-sub", `Busiest day ${data.days.reduce((a, b) => (b.revenuePesewas > a.revenuePesewas ? b : a)).label}`);
+    this.el("revenue-chart").replaceChildren(...data.days.map((day) => {
+      const column = this.doc.createElement("div");
+      column.className = "bar-col";
+      const value = this.doc.createElement("span");
+      value.className = "bar-value";
+      value.textContent = money(day.revenuePesewas).replace("GHS ", "");
+      const bar = this.doc.createElement("div");
+      bar.className = day.label === "Today" ? "bar now" : "bar";
+      bar.setAttribute("style", `height:${Math.max(6, Math.round((day.revenuePesewas * 100) / peak))}%`);
+      const label = this.doc.createElement("span");
+      label.className = "bar-label";
+      label.textContent = day.label;
+      column.append(value, bar, label);
+      return column;
+    }));
+    this.el("product-bars").replaceChildren(...data.byProduct.slice(0, 3).map((item) => {
+      const entry = this.doc.createElement("li");
+      const name = this.doc.createElement("span");
+      name.className = "meter-name";
+      name.textContent = item.name.split(",")[0];
+      const amount = this.doc.createElement("span");
+      amount.className = "meter-amount";
+      amount.textContent = money(item.revenuePesewas);
+      const track = this.doc.createElement("div");
+      track.className = "meter";
+      const fill = this.doc.createElement("div");
+      fill.setAttribute("style", `width:${item.share}%`);
+      track.append(fill);
+      entry.append(name, amount, track);
+      return entry;
+    }));
+    this.el("recent-body").replaceChildren(...data.recent.map((entry) => this.row([
+      entry.code, entry.name, entry.fulfilment, entry.total, entry.sample ? "Sample" : "This tab",
+    ])));
   }
 
   /**

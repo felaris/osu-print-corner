@@ -159,3 +159,29 @@ test("the price list on the page matches the data", () => {
   assert.ok(state.hours.length > 0);
   assert.ok(state.contact.length > 0);
 });
+
+test("the overview adds up the sample week and counts orders placed in this tab", async () => {
+  const { Analytics } = await import("../js/analytics.js");
+  const before = Analytics.summarise([]);
+  assert.equal(before.days.length, 7);
+  assert.equal(before.orders, 17);
+  assert.equal(before.revenuePesewas, before.days.reduce((sum, day) => sum + day.revenuePesewas, 0));
+  const page = freshPage();
+  page.setDraft([{id: "doc-bw", quantity: 10}], "pickup");
+  page.placeOrder({customerName: "Kofi Mensah", phone: "0244123456", expectedVersion: page.version});
+  const after = Analytics.summarise([...page.orders.values()]);
+  assert.equal(after.orders, before.orders + 1);
+  assert.equal(after.revenuePesewas, before.revenuePesewas + 500);
+  assert.equal(after.recent[0].sample, false);
+  assert.equal(page.el("kpi-orders").textContent, String(after.orders));
+});
+
+test("the overview figures never show a share above 100% or a negative amount", async () => {
+  const { Analytics } = await import("../js/analytics.js");
+  const data = Analytics.summarise([]);
+  for (const item of data.byProduct) {
+    assert.ok(item.share >= 0 && item.share <= 100);
+    assert.ok(item.revenuePesewas >= 0);
+  }
+  assert.ok(data.deliveryShare >= 0 && data.deliveryShare <= 100);
+});
