@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Owner view of Osu Print Corner sales and orders (demo data).">
+    <title>Owner dashboard · Osu Print Corner</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body data-owner-only>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true">O</span>Osu Print Corner</a>
+      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="shop.html">Shop<span id="job-count" class="badge"></span></a><a href="orders.html">Find order</a><a href="assistant.html">Assistant</a><a id="owner-link" class="owner" href="dashboard.html" aria-current="page">Dashboard</a></nav>
+    </header>
+    <main id="content">
+      <section class="page-head" aria-labelledby="dash-heading">
+        <h1 id="dash-heading">Owner dashboard <span class="tag">Demo data</span></h1>
+        <p>How the shop is doing. The week is invented; orders placed in this tab are added to Today.</p>
+        <p class="actions"><button id="sign-out" type="button" class="ghostbtn">Sign out</button></p>
+      </section>
+      <section id="overview" class="dash" aria-labelledby="overview-heading">
+        <h2 id="overview-heading" class="sr">Shop overview</h2>
+        <div class="grid">
+          <article class="card span-2 chart-card" aria-labelledby="revenue-heading">
+            <h3 id="revenue-heading">Revenue by day</h3>
+            <p class="sub" id="revenue-sub"></p>
+            <div id="revenue-chart" class="bars" role="img" aria-label="Revenue by day for the last seven days"></div>
+          </article>
+          <article class="card big" aria-labelledby="kpi-revenue-heading">
+            <h3 id="kpi-revenue-heading">Revenue, 7 days</h3>
+            <p class="figure" id="kpi-revenue">GHS 0.00</p>
+            <p class="sub" id="kpi-today"></p>
+            <ul class="meters" id="product-bars"></ul>
+          </article>
+          <article class="card kpi"><h3>Orders</h3><p class="figure" id="kpi-orders">0</p><p class="sub" id="kpi-orders-sub"></p></article>
+          <article class="card kpi"><h3>Document pages</h3><p class="figure" id="kpi-pages">0</p><p class="sub">Black and white plus colour</p></article>
+          <article class="card kpi"><h3>Average order</h3><p class="figure" id="kpi-average">GHS 0.00</p><p class="sub" id="kpi-delivery"></p></article>
+          
+          <article class="card span-2" aria-labelledby="recent-heading">
+            <h3 id="recent-heading">Latest orders</h3>
+            <table>
+              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">How</th><th scope="col">Total</th><th scope="col">Source</th></tr></thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+          </article>
+          <article class="card insight" aria-labelledby="insight-heading">
+            <h3 id="insight-heading">Insight</h3>
+            <p class="figure" id="insight-figure"></p>
+            <p id="insight-text"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p id="hours">Open Monday to Saturday, 8:00 to 18:00 (demo hours).</p>
+      <p id="contact">Osu Print Corner, Oxford Street, Osu, Accra (a made-up address for this demo). Phone 030 000 0000.</p>
+      <p>An open agentic website built for the Open Agentic Web Challenge. Code: <a href="https://github.com/felaris/osu-print-corner">github.com/felaris/osu-print-corner</a>. Network file: <a href="osu_print_corner.network.json">osu_print_corner.network.json</a>.</p>
+    </footer>
+  </body>
+</html>

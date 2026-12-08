@@ -58,10 +58,11 @@ export class Analytics {
    *
    * :param tabOrders: Orders placed in this tab, oldest first. Each has code, customer.name
    *     and quote (a priced quote with lines, totalPesewas and fulfilment).
+   * :param recentCount: How many recent orders to list.
    * :return: {days, revenuePesewas, orders, pages, averagePesewas, deliveryShare,
    *     freeDeliveryOrders, byProduct, recent, tabOrders}. Pesewas are whole numbers.
    */
-  static summarise(tabOrders) {
+  static summarise(tabOrders, recentCount = 8) {
     const days = Analytics.SAMPLE_DAYS.map((day) => ({
       label: day.label,
       entries: day.orders.map((order) => Analytics.priceSample(order)),
@@ -109,7 +110,7 @@ export class Analytics {
         revenuePesewas: byId.get(item.id),
         share: productRevenue ? Math.round((byId.get(item.id) * 100) / productRevenue) : 0,
       })).sort((a, b) => b.revenuePesewas - a.revenuePesewas),
-      recent: all.slice().reverse().slice(0, 6).map((entry) => ({
+      recent: all.slice().reverse().slice(0, recentCount).map((entry) => ({
         code: entry.code,
         name: entry.name,
         total: ShopData.money(entry.quote.totalPesewas),

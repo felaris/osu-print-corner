@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Owner sign in for the Osu Print Corner demo.">
+    <title>Owner sign in · Osu Print Corner</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true">O</span>Osu Print Corner</a>
+      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="shop.html">Shop<span id="job-count" class="badge"></span></a><a href="orders.html">Find order</a><a href="assistant.html">Assistant</a><a id="owner-link" class="owner" href="login.html" aria-current="page">Owner</a></nav>
+    </header>
+    <main id="content">
+      <section class="page-head" aria-labelledby="login-heading">
+        <h1 id="login-heading">Owner sign in</h1>
+        <p>The dashboard is for the shop owner: sales, orders and customers.</p>
+      </section>
+      <div class="two">
+        <section class="card" aria-labelledby="signin-heading">
+          <h2 id="signin-heading">Sign in</h2>
+          <form id="login-form">
+            <label for="login-user">Username</label>
+            <input id="login-user" type="text" autocomplete="username" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" required>
+            <button type="submit">Sign in</button>
+          </form>
+          <p id="login-error" class="error" role="alert"></p>
+        </section>
+        <section class="card tip" aria-labelledby="demo-login-heading">
+          <h2 id="demo-login-heading">Demo details</h2>
+          <p>This is a demo sign in, not real security. Use these details:</p>
+          <dl class="creds"><dt>Username</dt><dd><code>owner</code></dd><dt>Password</dt><dd><code>osu-demo-2026</code></dd></dl>
+          <p>Everything on the dashboard is invented sample data.</p>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <p id="hours">Open Monday to Saturday, 8:00 to 18:00 (demo hours).</p>
+      <p id="contact">Osu Print Corner, Oxford Street, Osu, Accra (a made-up address for this demo). Phone 030 000 0000.</p>
+      <p>An open agentic website built for the Open Agentic Web Challenge. Code: <a href="https://github.com/felaris/osu-print-corner">github.com/felaris/osu-print-corner</a>. Network file: <a href="osu_print_corner.network.json">osu_print_corner.network.json</a>.</p>
+    </footer>
+  </body>
+</html>

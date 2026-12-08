@@ -1,3 +1,4 @@
+import { Owner } from "./owner.js";
 import { ShopPage } from "./shop-page.js";
 
 /**
@@ -24,3 +25,4 @@ export class App {
 }
 
 App.page = App.start(document);
+Owner.start(document, (address) => window.location.replace(address));

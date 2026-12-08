@@ -23,6 +23,44 @@ export class ShopPage {
     this.orders = new Map();
     this.lastOrderCode = null;
     this.orderCounter = 0;
+    this.load();
+  }
+
+  /** The key this tab's shop state is kept under, so it follows the visitor between pages. */
+  static STORAGE_KEY = "opc-shop-state-v1";
+
+  /** Read the draft, version and orders saved by an earlier page of this tab, if any. */
+  load() {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage.getItem(ShopPage.STORAGE_KEY));
+      if (saved && saved.draft && Array.isArray(saved.draft.lines) && Array.isArray(saved.orders)) {
+        const check = saved.draft.lines.length === 0 || Pricing.quote(saved.draft.lines, saved.draft.fulfilment).ok;
+        if (check && ShopData.fulfilment(saved.draft.fulfilment)) {
+          this.draft = {lines: saved.draft.lines, fulfilment: saved.draft.fulfilment};
+          this.version = Number(saved.version) || 0;
+          this.orders = new Map(saved.orders);
+          this.lastOrderCode = saved.lastOrderCode || null;
+          this.orderCounter = Number(saved.orderCounter) || 0;
+        }
+      }
+    } catch (error) {
+      // No storage, or saved data that is not ours: start fresh.
+    }
+  }
+
+  /** Save the state so the next page of this tab picks it up. Failing to save is harmless. */
+  save() {
+    try {
+      globalThis.sessionStorage.setItem(ShopPage.STORAGE_KEY, JSON.stringify({
+        draft: this.draft,
+        version: this.version,
+        orders: [...this.orders.entries()],
+        lastOrderCode: this.lastOrderCode,
+        orderCounter: this.orderCounter,
+      }));
+    } catch (error) {
+      // Storage may be blocked. The page keeps working without it.
+    }
   }
 
   /** Show the price list, fill the selects, connect the buttons and draw the draft. */
@@ -32,6 +70,16 @@ export class ShopPage {
     this.bind();
     this.renderDraft();
     this.renderAnalytics();
+    this.prefillLookup();
+  }
+
+  /** Fill the order code from the page address (?code=...) when the visitor follows a tracking link. */
+  prefillLookup() {
+    const search = (this.doc.defaultView && this.doc.defaultView.location && this.doc.defaultView.location.search) || "";
+    const code = new URLSearchParams(search).get("code");
+    if (code) {
+      this.el("lookup-code").value = code;
+    }
   }
 
   /**
@@ -41,7 +89,9 @@ export class ShopPage {
    * :return: The element.
    */
   el(id) {
-    return this.doc.querySelector(`#${id}`);
+    // Each page shows only part of the shop. An element this page lacks gets a detached
+    // stand-in, so drawing never fails and the state stays in step.
+    return this.doc.querySelector(`#${id}`) || this.doc.createElement("div");
   }
 
   // ---- What the assistant reads -------------------------------------------------
@@ -116,6 +166,7 @@ export class ShopPage {
     }
     this.draft = {lines: lines.map((line) => ({id: line.id, quantity: line.quantity})), fulfilment: fulfilment};
     this.version += 1;
+    this.save();
     this.renderDraft();
     return this.getState();
   }
@@ -149,6 +200,7 @@ export class ShopPage {
     if (lines.length === 0) {
       this.draft = {lines: [], fulfilment: this.draft.fulfilment};
       this.version += 1;
+      this.save();
       this.renderDraft();
       return this.getState();
     }
@@ -214,6 +266,7 @@ export class ShopPage {
     this.lastOrderCode = code;
     this.draft = {lines: [], fulfilment: "pickup"};
     this.version += 1;
+    this.save();
     this.renderDraft();
     this.renderOrder(order);
     this.renderAnalytics();
@@ -283,6 +336,8 @@ export class ShopPage {
     const empty = this.el("draft-empty");
     const summary = this.el("draft-summary");
     this.el("fulfilment-select").value = this.draft.fulfilment;
+    this.el("order-button").disabled = this.draft.lines.length === 0;
+    this.el("job-count").textContent = this.draft.lines.length ? String(this.draft.lines.length) : "";
     if (this.draft.lines.length === 0) {
       body.replaceChildren();
       empty.hidden = false;
@@ -303,14 +358,14 @@ export class ShopPage {
 
   /** Draw the overview: figures, the daily revenue bars, what sells and the recent orders. */
   renderAnalytics() {
-    const data = Analytics.summarise([...this.orders.values()]);
+    const data = Analytics.summarise([...this.orders.values()], 8);
     const set = (id, text) => { this.el(id).textContent = text; };
     const money = ShopData.money;
     const today = data.days[data.days.length - 1];
     set("kpi-revenue", money(data.revenuePesewas));
     set("kpi-today", `Today ${money(today.revenuePesewas)} from ${today.orders} ${today.orders === 1 ? "order" : "orders"}`);
     set("kpi-orders", String(data.orders));
-    set("kpi-orders-sub", data.tabOrders ? `${data.tabOrders} placed in this tab` : "Place one to see it here");
+    set("kpi-orders-sub", data.tabOrders ? `${data.tabOrders} placed in this tab` : "Sample week plus this tab");
     set("kpi-pages", data.pages.toLocaleString("en-GH"));
     set("kpi-average", money(data.averagePesewas));
     set("kpi-delivery", `${data.deliveryShare}% of orders delivered`);
@@ -362,7 +417,15 @@ export class ShopPage {
    */
   renderOrder(order) {
     this.el("order-error").textContent = "";
-    this.el("order-result").textContent = `Order ${order.code} received for ${order.customer.name}. Total ${order.total}. ${order.quote.deliveryNote}. Pay at pickup or on delivery. This is a demo: nothing will be printed.`;
+    const result = this.el("order-result");
+    const link = this.doc.createElement("a");
+    link.href = `orders.html?code=${encodeURIComponent(order.code)}`;
+    link.textContent = "Track this order";
+    result.replaceChildren(
+      `Order ${order.code} received for ${order.customer.name}. Total ${order.total}. ${order.quote.deliveryNote}. Pay at pickup or on delivery. This is a demo: nothing will be printed. `,
+      link,
+    );
+    result.className = "order-done";
   }
 
   /**
@@ -430,6 +493,7 @@ export class ShopPage {
     const value = this.el("fulfilment-select").value;
     if (this.draft.lines.length === 0) {
       this.draft = {lines: [], fulfilment: value};
+      this.save();
       return;
     }
     const result = this.setDraft(this.draft.lines, value);

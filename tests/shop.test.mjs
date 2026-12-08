@@ -6,7 +6,10 @@ import test from "node:test";
 import { StubDocument } from "./stub_document.mjs";
 import { StubOption } from "./stub_option.mjs";
 
-globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.html", import.meta.url), "utf8"), "http://localhost:8080/");
+// The shop is spread over several pages; the stand-in document holds the three that draw
+// the shop's elements, so every id the page code touches exists.
+const pages = await Promise.all(["dashboard.html", "shop.html", "orders.html"].map((name) => readFile(new URL(`../${name}`, import.meta.url), "utf8")));
+globalThis.document = StubDocument.fromHtml(pages.join("\n"), "http://localhost:8080/");
 globalThis.Option = StubOption;
 const { Pricing } = await import("../js/pricing.js");
 const { ShopData } = await import("../js/shop-data.js");
@@ -78,7 +81,7 @@ test("pricing refuses unknown items, repeats, limits and fractions without prici
 test("money is shown with two digits for pesewas", () => {
   assert.equal(ShopData.money(5), "GHS 0.05");
   assert.equal(ShopData.money(100), "GHS 1.00");
-  assert.equal(ShopData.money(123456), "GHS 1234.56");
+  assert.equal(ShopData.money(123456), "GHS 1,234.56");
 });
 
 test("setting the draft changes the version and a refused draft changes nothing", () => {
@@ -184,4 +187,71 @@ test("the overview figures never show a share above 100% or a negative amount", 
     assert.ok(item.revenuePesewas >= 0);
   }
   assert.ok(data.deliveryShare >= 0 && data.deliveryShare <= 100);
+});
+
+test("a job and orders follow the visitor to the next page of the same tab", () => {
+  const store = new Map();
+  globalThis.sessionStorage = {getItem: (key) => (store.has(key) ? store.get(key) : null), setItem: (key, value) => store.set(key, value)};
+  try {
+    const first = freshPage();
+    first.setDraft([{id: "doc-bw", quantity: 10}], "pickup");
+    first.placeOrder({customerName: "Kofi Mensah", phone: "0244123456", expectedVersion: first.version});
+    first.setDraft([{id: "poster-a3", quantity: 2}], "delivery-accra");
+    const second = freshPage();
+    assert.deepEqual(second.draft, first.draft);
+    assert.equal(second.version, first.version);
+    assert.equal(second.orders.size, 1);
+    assert.equal(second.lookUpOrder([...second.orders.keys()][0], "Mensah").ok, true);
+    // The next order code continues the count instead of repeating one.
+    second.placeOrder({customerName: "Ama Boateng", phone: "0244123456", address: "12 Oxford Street", expectedVersion: second.version});
+    assert.equal(second.orders.size, 2);
+  } finally {
+    delete globalThis.sessionStorage;
+  }
+});
+
+test("saved data that is not ours is ignored", () => {
+  globalThis.sessionStorage = {getItem: () => '{"draft":{"lines":[{"id":"mug","quantity":1}],"fulfilment":"pickup"},"orders":[]}', setItem: () => {}};
+  try {
+    assert.deepEqual(freshPage().draft, {lines: [], fulfilment: "pickup"});
+  } finally {
+    delete globalThis.sessionStorage;
+  }
+});
+
+test("every page has the same nav, marks itself current and shows hours and contact", async () => {
+  const names = ["index.html", "shop.html", "orders.html", "assistant.html", "dashboard.html", "login.html"];
+  for (const name of names) {
+    const html = await readFile(new URL(`../${name}`, import.meta.url), "utf8");
+    for (const target of ["index.html", "shop.html", "orders.html", "assistant.html"]) {
+      assert.ok(html.includes(`<a href="${target}"`), `${name} lacks a link to ${target}`);
+    }
+    assert.ok(html.includes('id="owner-link"'), `${name} lacks the owner link`);
+    assert.ok(/aria-current="page"/.test(html), `${name} does not mark itself current`);
+    assert.ok(html.includes('id="hours"') && html.includes('id="contact"'), `${name} lacks the opening hours and contact`);
+  }
+});
+
+test("only the owner pages are gated, and a wrong password is refused", async () => {
+  const { Owner } = await import("../js/owner.js");
+  const store = new Map();
+  globalThis.sessionStorage = {getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k)};
+  try {
+    assert.equal(Owner.signIn("owner", "wrong"), false);
+    assert.equal(Owner.isSignedIn(), false);
+    const where = [];
+    Owner.start({body: {dataset: {ownerOnly: ""}}, querySelector: () => null}, (to) => where.push(to));
+    assert.deepEqual(where, ["login.html"]);
+    assert.equal(Owner.signIn(" Owner ", "osu-demo-2026"), true);
+    Owner.start({body: {dataset: {ownerOnly: ""}}, querySelector: () => null}, (to) => where.push(to));
+    assert.deepEqual(where, ["login.html"]);
+    Owner.signOut();
+    assert.equal(Owner.isSignedIn(), false);
+    for (const name of ["index.html", "shop.html", "orders.html", "assistant.html", "login.html"]) {
+      assert.ok(!(await readFile(new URL(`../${name}`, import.meta.url), "utf8")).includes("data-owner-only"), name);
+    }
+    assert.ok((await readFile(new URL("../dashboard.html", import.meta.url), "utf8")).includes("data-owner-only"));
+  } finally {
+    delete globalThis.sessionStorage;
+  }
 });

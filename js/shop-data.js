@@ -83,6 +83,6 @@ export class ShopData {
   static money(pesewas) {
     const cedis = Math.floor(pesewas / 100);
     const rest = String(pesewas % 100).padStart(2, "0");
-    return `GHS ${cedis}.${rest}`;
+    return `GHS ${cedis.toLocaleString("en-US")}.${rest}`;
   }
 }
