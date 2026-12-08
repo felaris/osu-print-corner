@@ -1,0 +1,80 @@
+{
+  "brand": "Osu Print Corner Assistant",
+  "networks": [
+    {
+      "name": "osu_print_corner",
+      "front_man": "print_corner_assistant",
+      "hocon": "./osu_print_corner.network.json",
+      "description": "Ask for a price, set up a print job on the page and place the order after you confirm.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "How much for 120 black and white pages and 3 spiral bindings, picked up?",
+        "What is the cheapest way to get 200 colour flyers delivered in Accra?",
+        "Set up 60 colour pages and 2 A3 posters for delivery on the page.",
+        "Order the job on the page for Kofi Mensah, phone 0244123456, delivered to 12 Ring Road Central, Accra.",
+        "Can you print on t-shirts and mail it to Kumasi?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "osu_print_corner",
+    "front_man": "print_corner_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6b3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "osu_print_corner",
+        "front_man": "print_corner_assistant",
+        "aliases": [
+          "osu_print_corner",
+          "print_corner_assistant"
+        ],
+        "url": "osu_print_corner"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "quote_job",
+      "set_job",
+      "place_order",
+      "look_up_order"
+    ]
+  }
+}
