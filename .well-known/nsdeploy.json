@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "osu_print_corner",
+      "front_man": "print_corner_assistant",
+      "aliases": [
+        "osu_print_corner",
+        "print_corner_assistant"
+      ],
+      "url": "osu_print_corner"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

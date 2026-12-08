@@ -191,3 +191,5 @@ button:disabled { background: #b8c0c6; cursor: not-allowed; }
 td { vertical-align: top; }
 td:nth-child(2) { white-space: nowrap; }
 .insight { align-self: start; }
+.assistant-row { grid-template-columns: minmax(0, 1fr); }
+.assistant-row .side { position: static; }
